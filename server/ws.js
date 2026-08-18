@@ -794,14 +794,19 @@ export async function handleMessage(ws, data) {
       );
       return;
     }
-    const res = await runBd(['update', id, '--status', status]);
+    const workspace_cwd = CURRENT_WORKSPACE?.root_dir;
+    const res = await runBd(['update', id, '--status', status], {
+      cwd: workspace_cwd
+    });
     if (res.code !== 0) {
       ws.send(
         JSON.stringify(makeError(req, 'bd_error', res.stderr || 'bd failed'))
       );
       return;
     }
-    const shown = await runBdJson(['show', id, '--json']);
+    const shown = await runBdJson(['show', id, '--json'], {
+      cwd: workspace_cwd
+    });
     if (shown.code !== 0) {
       ws.send(
         JSON.stringify(makeError(req, 'bd_error', shown.stderr || 'bd failed'))
